@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>鎖定畫面桌布產生器</title>
+<style>
+:root{--bg:#f4f4f6;--panel:#fff;--tx:#1c1c1e;--mut:#6b6b73;--ac:#d97706;--bd:#d8d8de;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101012;--panel:#1c1c1e;--tx:#f2f2f2;--mut:#9a9aa0;--ac:#ff9f0a;--bd:#38383d}}
+:root[data-theme="dark"]{--bg:#101012;--panel:#1c1c1e;--tx:#f2f2f2;--mut:#9a9aa0;--ac:#ff9f0a;--bd:#38383d}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.app{max-width:980px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+h1{font-size:18px;margin:0 0 4px;width:100%}
+.sub{color:var(--mut);font-size:13px;width:100%;margin:0}
+.stage{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.phone{position:relative;height:min(74vh,720px);max-width:calc(100vw - 32px);border-radius:28px;overflow:hidden;border:1px solid var(--bd);container-type:inline-size;touch-action:none;cursor:grab;background:#000}
+.phone canvas{width:100%;height:100%;display:block}
+.ov{position:absolute;pointer-events:none;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);left:0;right:0;text-align:center}
+.island{left:50%;right:auto;top:1.3%;width:28cqw;height:8.2cqw;background:#000;border-radius:99px;transform:translateX(-50%)}
+.date{top:8.6%;font-size:5cqw;font-weight:600;opacity:.85}
+.nt{left:50%;right:auto;top:0;width:50cqw;height:7cqw;background:#000;border-radius:0 0 5cqw 5cqw;transform:translateX(-50%)}
+.phone:not(.notch) .nt{visibility:hidden}
+.phone.notch .island{visibility:hidden}
+.time{top:10.2%;font-size:32cqw;line-height:1;font-weight:700;opacity:.55}
+.btn-c{top:auto;bottom:4.2%;width:14cqw;height:14cqw;border-radius:50%;background:rgba(80,80,80,.55);left:auto;right:auto}
+.guide{position:absolute;left:0;right:0;border-top:1px dashed #ff0;opacity:.7;pointer-events:none;font-size:3cqw;color:#ff0;padding-left:4px}
+.panel{flex:1 1 300px;max-width:420px;background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+label b{color:var(--tx);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:7px 12px;cursor:pointer}
+button.pri{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--ac)}
+input[type=color]{width:42px;height:34px;padding:0;border:1px solid var(--bd);border-radius:8px;background:none}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--bd);padding:0}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs img{height:64px;border-radius:8px;border:2px solid var(--bd);cursor:pointer}
+.thumbs img.on{border-color:var(--ac)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:9}
+#modal img{max-height:78vh;max-width:90vw;border-radius:12px}
+#modal p{color:#fff;margin:0;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>鎖定畫面桌布產生器</h1>
+  <p class="sub">上傳時間表圖片 → 調整背景色與位置 → 輸出原生解析度 PNG。所有處理都在你的瀏覽器內完成。</p>
+
+  <div class="stage">
+    <div class="phone" id="phone">
+      <canvas id="cv"></canvas>
+      <div class="ov island" data-ui></div>
+      <div class="ov nt" data-ui></div>
+      <div class="ov date" data-ui>11月5日週四</div>
+      <div class="ov time" data-ui>08:30</div>
+      <div class="ov btn-c" data-ui style="left:11%"></div>
+      <div class="ov btn-c" data-ui style="right:11%"></div>
+      <div class="guide" data-ui style="top:33%">時間下緣</div>
+      <div class="guide" data-ui style="top:87%">按鈕上緣</div>
+    </div>
+    <span class="sub" style="text-align:center">可直接在預覽上拖曳圖片</span>
+  </div>
+
+  <div class="panel">
+    <label><b>機型</b>
+      <select id="dev">
+        <optgroup label="劍海造型（瀏海）">
+          <option value="1080x2340" data-i="0">12 mini／13 mini（1080×2340）</option>
+          <option value="1170x2532" data-i="0">12／12 Pro／13／13 Pro／14／16e（1170×2532）</option>
+          <option value="1284x2778" data-i="0">12 Pro Max／13 Pro Max／14 Plus（1284×2778）</option>
+        </optgroup>
+        <optgroup label="動態島">
+          <option value="1179x2556" data-i="1">14 Pro／15／15 Pro／16（1179×2556）</option>
+          <option value="1290x2796" data-i="1" selected>14 Pro Max／15 Plus／15 Pro Max／16 Plus（1290×2796）</option>
+          <option value="1206x2622" data-i="1">16 Pro／17／17 Pro／18 Pro（1206×2622）</option>
+          <option value="1320x2868" data-i="1">16 Pro Max／17 Pro Max／18 Pro Max（1320×2868）</option>
+          <option value="1260x2736" data-i="1">iPhone Air（1260×2736）</option>
+        </optgroup>
+      </select>
+    </label>
+
+    <div>
+      <div class="row"><button class="pri" id="up">＋ 上傳圖片</button>
+      <input type="file" id="file" accept="image/*" multiple hidden></div>
+      <div class="thumbs" id="thumbs" style="margin-top:8px"></div>
+    </div>
+
+    <label><b>背景顏色</b>
+      <div class="row">
+        <input type="color" id="bg" value="#1a1a1a">
+        <button class="sw" style="background:#000" data-c="#000000"></button>
+        <button class="sw" style="background:#1a1a1a" data-c="#1a1a1a"></button>
+        <button class="sw" style="background:#2b2b2d" data-c="#2b2b2d"></button>
+        <button class="sw" style="background:#0d1b2a" data-c="#0d1b2a"></button>
+        <button class="sw" style="background:#2a0f12" data-c="#2a0f12"></button>
+        <button id="pick">取圖片底色</button>
+      </div>
+    </label>
+
+    <label><b>圖片寬度：<span id="vw"></span>%</b><input type="range" id="w" min="40" max="110" step="0.5" value="82"></label>
+    <label><b>垂直位置（頂端）：<span id="vt"></span>%</b><input type="range" id="t" min="0" max="90" step="0.1" value="35"></label>
+    <label><b>水平偏移：<span id="vx"></span>%</b><input type="range" id="x" min="-30" max="30" step="0.1" value="0"></label>
+    <label><b>圓角：<span id="vr"></span>%</b><input type="range" id="r" min="0" max="8" step="0.1" value="2"></label>
+
+    <div class="row">
+      <button id="fit">自動置中適配</button>
+      <button id="reset">重設</button>
+      <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="ui" checked>顯示時鐘／按鈕參考</label>
+    </div>
+    <button class="pri" id="save">產生桌布 PNG</button>
+  </div>
+</div>
+
+<div id="modal">
+  <p>iPhone：長按圖片 → 加入照片。電腦：對圖片按右鍵另存。</p>
+  <img id="out" alt="桌布">
+  <button id="close">關閉</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),phone=$('phone');
+const S={imgs:[],cur:-1};
+const fmt=['w','t','x','r'];
+function dims(){const [W,H]=$('dev').value.split('x').map(Number);return{W,H}}
+function draw(){
+  const {W,H}=dims();
+  phone.classList.toggle('notch',$('dev').selectedOptions[0].dataset.i!=='1');
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;phone.style.aspectRatio=W+'/'+H}
+  ctx.fillStyle=$('bg').value;ctx.fillRect(0,0,W,H);
+  fmt.forEach(k=>$('v'+k).textContent=(+$(k).value).toFixed(1));
+  const im=S.imgs[S.cur];if(!im)return;
+  const iw=Math.round(W*$('w').value/100),ih=Math.round(iw*im.h/im.w);
+  const x=Math.round((W-iw)/2+W*$('x').value/100),y=Math.round(H*$('t').value/100);
+  const rad=W*$('r').value/100;
+  const K=2,tw=iw*K,th=ih*K;
+  if(!im.c||im.c.tw!==tw){
+    let src=im.el,sw=im.w,sh=im.h;
+    while(sw/2>=tw){const c=document.createElement('canvas');c.width=Math.round(sw/2);c.height=Math.round(sh/2);
+      const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(src,0,0,c.width,c.height);src=c;sw=c.width;sh=c.height}
+    const t=document.createElement('canvas');t.width=tw;t.height=th;
+    const g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,tw,th);
+    im.c={tw,t};
+  }
+  const m=document.createElement('canvas');m.width=tw;m.height=th;
+  const mg=m.getContext('2d');mg.drawImage(im.c.t,0,0);
+  if(rad>0){mg.globalCompositeOperation='destination-in';mg.fillStyle='#000';mg.beginPath();mg.roundRect(0,0,tw,th,rad*K);mg.fill()}
+  ctx.imageSmoothingQuality='high';ctx.drawImage(m,0,0,tw,th,x,y,iw,ih);
+}
+function addFiles(files){
+  [...files].forEach(f=>{
+    const url=URL.createObjectURL(f),el=new Image();
+    el.onload=()=>{S.imgs.push({el,url,w:el.naturalWidth,h:el.naturalHeight});S.cur=S.imgs.length-1;
+      if(S.imgs.length===1||true){fit();pickColor()}thumbs();draw()};
+    el.src=url;
+  });
+}
+function thumbs(){
+  $('thumbs').innerHTML='';
+  S.imgs.forEach((im,i)=>{const t=new Image();t.src=im.url;if(i===S.cur)t.className='on';
+    t.onclick=()=>{S.cur=i;fit();pickColor();thumbs();draw()};$('thumbs').appendChild(t)});
+}
+function fit(){
+  const im=S.imgs[S.cur];if(!im)return;
+  const {W,H}=dims(),top=33,bot=87,availH=bot-top;
+  let wp=Math.min(96,(availH/100*H)*im.w/im.h/W*100);
+  const hp=wp/100*W*im.h/im.w/H*100;
+  $('w').value=wp.toFixed(1);$('t').value=(top+(availH-hp)/2).toFixed(1);$('x').value=0;draw();
+}
+function pickColor(){
+  const im=S.imgs[S.cur];if(!im)return;
+  const c=document.createElement('canvas');c.width=c.height=1;
+  const g=c.getContext('2d');g.drawImage(im.el,0,0,Math.min(6,im.w),Math.min(6,im.h),0,0,1,1);
+  const d=g.getImageData(0,0,1,1).data;
+  $('bg').value='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');draw();
+}
+$('up').onclick=()=>$('file').click();
+$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+['w','t','x','r','bg','dev'].forEach(k=>$(k).addEventListener('input',draw));
+$('dev').addEventListener('change',()=>{fit()});
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{$('bg').value=b.dataset.c;draw()});
+$('pick').onclick=pickColor;$('fit').onclick=fit;
+$('reset').onclick=()=>{$('w').value=82;$('t').value=35;$('x').value=0;$('r').value=2;draw()};
+$('ui').onchange=e=>document.querySelectorAll('[data-ui]').forEach(n=>n.style.display=e.target.checked?'':'none');
+let drag=null;
+phone.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:+$('t').value,dx:+$('x').value};phone.setPointerCapture(e.pointerId);phone.style.cursor='grabbing'});
+phone.addEventListener('pointermove',e=>{if(!drag)return;const r=phone.getBoundingClientRect();
+  $('t').value=Math.max(0,Math.min(90,drag.t+(e.clientY-drag.y)/r.height*100));
+  $('x').value=Math.max(-30,Math.min(30,drag.dx+(e.clientX-drag.x)/r.width*100));draw()});
+['pointerup','pointercancel'].forEach(n=>phone.addEventListener(n,()=>{drag=null;phone.style.cursor='grab'}));
+$('save').onclick=()=>{
+  if(S.cur<0){alert('請先上傳圖片');return}
+  cv.toBlob(b=>{$('out').src=URL.createObjectURL(b);$('modal').style.display='flex'},'image/png');
+};
+$('close').onclick=()=>$('modal').style.display='none';
+draw();
+</script>
+</body>
+</html>
