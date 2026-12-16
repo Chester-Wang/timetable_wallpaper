@@ -26,14 +26,14 @@ button{color:var(--tx);background:var(--soft);border:1px solid var(--bd);border-
 button:hover:not(:disabled){border-color:var(--ac)}
 button:disabled{opacity:.42;cursor:not-allowed}
 button.pri{background:var(--ac);color:var(--ac-tx);border-color:var(--ac);font-weight:700}
-.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 40px}
+.wrap{max-width:1280px;margin:0 auto;padding:16px 18px 32px}
 h1{font-size:21px;margin:0 0 4px;letter-spacing:.01em}
 .sub{color:var(--mut);font-size:13.5px;margin:0 0 16px}
-.layout{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:22px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(300px,348px) 1fr;gap:20px;align-items:start}
 
 /* preview */
 .stage{position:sticky;top:14px;display:flex;flex-direction:column;align-items:center;gap:9px}
-.phone{position:relative;height:min(76vh,700px);max-width:100%;aspect-ratio:1290/2796;
+.phone{position:relative;height:min(74vh,660px);max-width:100%;aspect-ratio:1290/2796;
   border-radius:34px;overflow:hidden;border:1px solid var(--bd);background:#1a1a1a;
   container-type:inline-size;touch-action:none;cursor:grab;box-shadow:0 10px 34px rgba(0,0,0,.16)}
 .phone.dragging{cursor:grabbing}
@@ -74,9 +74,13 @@ h1{font-size:21px;margin:0 0 4px;letter-spacing:.01em}
 .warn[hidden]{display:none}
 
 /* controls */
-.panel{background:var(--panel);border:1px solid var(--bd);border-radius:16px;padding:6px 18px 18px}
-section{padding:14px 0;border-bottom:1px solid var(--bd)}
-section:last-child{border-bottom:0;padding-bottom:2px}
+.panel{background:var(--panel);border:1px solid var(--bd);border-radius:16px;padding:4px 20px 16px}
+.panel-cols{display:grid;grid-template-columns:1fr 1fr}
+.panel-cols .col:first-child{padding-right:26px}
+.panel-cols .col:last-child{border-left:1px solid var(--bd);padding-left:26px}
+section{padding:13px 0;border-bottom:1px solid var(--bd)}
+.col section:last-child{border-bottom:0;padding-bottom:2px}
+.col .warn{margin-top:12px}
 h2{font-size:14px;margin:0 0 10px}
 h2 .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
   background:var(--ac);color:#fff;font-size:12px;margin-right:7px;vertical-align:-4px}
@@ -119,6 +123,14 @@ input[type=range]{width:100%;accent-color:var(--ac);height:32px;margin:0}
 #modal a.dl{background:var(--ac);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;
   padding:11px 20px;display:inline-flex;align-items:center;min-height:44px}
 
+@media (max-width:1120px){
+  .wrap{max-width:1040px}
+  .layout{grid-template-columns:minmax(280px,330px) 1fr}
+  .panel-cols{grid-template-columns:1fr}
+  .panel-cols .col:first-child{padding-right:0}
+  .panel-cols .col:last-child{border-left:0;padding-left:0}
+  .panel-cols .col:first-child section:last-child{border-bottom:1px solid var(--bd);padding-bottom:13px}
+}
 @media (max-width:760px){
   .wrap{padding:14px 12px 36px}
   .layout{grid-template-columns:1fr;gap:14px}
@@ -159,11 +171,12 @@ input[type=range]{width:100%;accent-color:var(--ac);height:32px;margin:0}
           <span>也可以把圖片拖進來<br>或直接貼上（Ctrl／⌘ + V）</span>
         </div>
       </div>
-      <div class="warn" id="warn" hidden></div>
       <p class="stage-hint">預覽可拖曳移動、滾輪或雙指縮放。黃色虛線以上是時鐘，紅色虛線以下是按鈕，時間表放在中間最清楚。</p>
     </div>
 
     <div class="panel">
+     <div class="panel-cols">
+      <div class="col">
       <section>
         <h2><span class="n">1</span>圖片</h2>
         <div class="row">
@@ -217,6 +230,8 @@ input[type=range]{width:100%;accent-color:var(--ac);height:32px;margin:0}
         </div>
       </section>
 
+      </div>
+      <div class="col">
       <section>
         <h2><span class="n">4</span>大小與位置</h2>
         <div id="sliders"></div>
@@ -226,6 +241,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:32px;margin:0}
           <label class="check"><input type="checkbox" id="refToggle" checked>顯示安全區參考</label>
         </div>
         <p class="note">「自動置中適配」會把圖片置中放進時鐘下方、按鈕上方的安全區，並盡量放大到不超出。</p>
+        <div class="warn" id="warn" hidden></div>
       </section>
 
       <section>
@@ -233,6 +249,8 @@ input[type=range]{width:100%;accent-color:var(--ac);height:32px;margin:0}
         <p class="out-meta" id="outMeta"></p>
         <p class="note" style="text-align:center">設定（機型、背景色、位置）會記在這台裝置，圖片本身不會保存。</p>
       </section>
+      </div>
+     </div>
     </div>
   </div>
 </div>
